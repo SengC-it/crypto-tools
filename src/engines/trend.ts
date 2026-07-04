@@ -11,6 +11,29 @@ import { BaseEngine, type EngineInput, type EngineOutput } from './base';
 import { IndicatorsService } from '../services/indicators';
 import type { TrendParams, Direction, Signal, EngineDetail, TrailingStopConfig } from '../types';
 
+export function normalizeTrendParams(rawParams: Record<string, any> = {}): TrendParams {
+  const { adx_min, adx_threshold, ...rest } = rawParams;
+  const params: TrendParams = {
+    ema_fast: 8,
+    ema_medium: 21,
+    ema_slow: 55,
+    rsi_period: 14,
+    rsi_oversold: 30,
+    rsi_overbought: 70,
+    atr_period: 14,
+    atr_sl_multiplier: 3.0,
+    atr_tp_multiplier: 16.0,
+    adx_period: 14,
+    adx_threshold: 20,
+    trailing_activation_pct: 1.5,
+    trailing_callback_pct: 1.0,
+    ...rest,
+  };
+
+  params.adx_threshold = adx_threshold ?? adx_min ?? params.adx_threshold;
+  return params;
+}
+
 export class TrendEngine extends BaseEngine {
   readonly name = 'trend';
   readonly description = '趋势跟踪引擎 (EMA+RSI+MACD+量能确认)';
@@ -23,22 +46,7 @@ export class TrendEngine extends BaseEngine {
     }
 
     // 合并默认参数 (V5: TP=16, ADX过滤, 移动止损)
-    const p: TrendParams = {
-      ema_fast: 8,
-      ema_medium: 21,
-      ema_slow: 55,
-      rsi_period: 14,
-      rsi_oversold: 30,
-      rsi_overbought: 70,
-      atr_period: 14,
-      atr_sl_multiplier: 3.0,
-      atr_tp_multiplier: 16.0,
-      adx_period: 14,
-      adx_threshold: 20,
-      trailing_activation_pct: 1.5,
-      trailing_callback_pct: 1.0,
-      ...rawParams,
-    };
+    const p = normalizeTrendParams(rawParams);
 
     // 计算指标
     const { indicators, pivots, price } = IndicatorsService.latest(candles);

@@ -23,17 +23,18 @@ DO UPDATE SET enabled = EXCLUDED.enabled;
 
 UPDATE strategy_configs
 SET
-  weight = 0.60,
-  params = '{"ema_fast": 8, "ema_medium": 21, "ema_slow": 55, "rsi_period": 14, "rsi_oversold": 30, "rsi_overbought": 70, "atr_period": 14, "atr_sl_multiplier": 1.5, "atr_tp_multiplier": 3.0, "adx_period": 14, "adx_min": 20}',
+  enabled = TRUE,
+  weight = 1.0,
+  params = '{"ema_fast": 8, "ema_medium": 21, "ema_slow": 55, "rsi_period": 14, "rsi_oversold": 30, "rsi_overbought": 70, "atr_period": 14, "atr_sl_multiplier": 3.0, "atr_tp_multiplier": 16.0, "adx_period": 14, "adx_threshold": 20, "trailing_activation_pct": 1.5, "trailing_callback_pct": 1.0}',
   updated_at = NOW()
 WHERE engine_type = 'trend';
 
 UPDATE strategy_configs
-SET weight = 0.15, params = '{"funding_rate_threshold": 0.0001, "oi_change_threshold": 5.0}', updated_at = NOW()
+SET enabled = FALSE, weight = 0.0, params = '{"funding_rate_threshold": 0.0001, "oi_change_threshold": 5.0}', updated_at = NOW()
 WHERE engine_type = 'market_making';
 
 UPDATE strategy_configs
-SET weight = 0.25, params = '{"bb_period": 20, "bb_std": 2.0, "dca_levels": 3, "grid_spacing_pct": 2.0}', updated_at = NOW()
+SET enabled = FALSE, weight = 0.0, params = '{"bb_period": 20, "bb_std": 2.0, "dca_levels": 3, "grid_spacing_pct": 2.0}', updated_at = NOW()
 WHERE engine_type = 'grid_dca';
 
 CREATE TABLE IF NOT EXISTS signal_outcomes (

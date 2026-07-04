@@ -66,8 +66,8 @@ INSERT INTO watchlist (symbol, timeframe) VALUES
   ('ETH/USDT', '4h'),
   ('SOL/USDT', '4h'),
   ('XRP/USDT', '4h'),
-  ('DOGE/USDT', '4h');
+  ('AVAX/USDT', '4h');
 
 -- ===== 默认策略配置 (V5优化: Trend-Only + TP16 + ADX过滤 + 移动止损) =====
 INSERT INTO strategy_configs (engine_type, enabled, weight, params) VALUES
-  ('trend', TRUE, 1.0, '{"ema_fast": 8, "ema_medium": 21, "ema_slow": 55, "rsi_period": 14, "rsi_oversold": 30, "rsi_overbought": 70, "atr_period": 14, "atr_sl_multiplier": 3.0, "atr_tp_multiplier": 16.0, "adx_period": 14, "adx_threshold": 20, "trailing_activation_pct": 2.0, "trailing_callback_pct": 1.5}');
+  ('trend', TRUE, 1.0, '{"ema_fast": 8, "ema_medium": 21, "ema_slow": 55, "rsi_period": 14, "rsi_oversold": 30, "rsi_overbought": 70, "atr_period": 14, "atr_sl_multiplier": 3.0, "atr_tp_multiplier": 16.0, "adx_period": 14, "adx_threshold": 20, "trailing_activation_pct": 1.5, "trailing_callback_pct": 1.0}');

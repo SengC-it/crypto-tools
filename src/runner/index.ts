@@ -26,7 +26,7 @@ const FALLBACK_WATCHLIST: WatchlistItem[] = [
   { symbol: 'ETH/USDT', timeframe: '4h', enabled: true },
   { symbol: 'SOL/USDT', timeframe: '4h', enabled: true },
   { symbol: 'XRP/USDT', timeframe: '4h', enabled: true },
-  { symbol: 'DOGE/USDT', timeframe: '4h', enabled: true },
+  { symbol: 'AVAX/USDT', timeframe: '4h', enabled: true },
 ];
 
 const FALLBACK_STRATEGY_CONFIGS: StrategyConfig[] = [

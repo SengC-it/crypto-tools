@@ -11,6 +11,7 @@
     "test:engines": "npx ts-node -T src/index.ts --test-only",
     "test:mock": "npx ts-node -T src/test-mock.ts",
     "test:optimization": "npx ts-node -T src/test-optimization.ts",
+    "test:improvements": "npx ts-node -T src/test-improvements.ts",
     "test:exchange-health": "npx ts-node -T src/test-exchange-health.ts",
     "test:test-notification": "npx ts-node -T src/test-test-notification.ts",
     "test:runner-timeframe": "npx ts-node -T src/test-runner-timeframe.ts",
