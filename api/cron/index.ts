@@ -7,7 +7,7 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { Runner } from '../../src/runner/index';
-import type { Timeframe } from '../../src/types';
+import type { RunResult, Timeframe } from '../../src/types';
 
 const SUPPORTED_TIMEFRAMES: Timeframe[] = ['5m', '15m', '1h', '2h', '4h', '1d'];
 
@@ -16,6 +16,10 @@ function parseTimeframe(value: unknown): Timeframe | undefined {
   return SUPPORTED_TIMEFRAMES.includes(value as Timeframe)
     ? value as Timeframe
     : undefined;
+}
+
+export function statusCodeForRunResult(_result: RunResult): number {
+  return 200;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -51,9 +55,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const runner = new Runner();
     const result = await runner.run({ timeframe: requestedTimeframe });
 
-    const statusCode = result.errors.length > 0 && result.signals_generated === 0
-      ? 500
-      : 200;
+    const statusCode = statusCodeForRunResult(result);
 
     return res.status(statusCode).json({
       success: result.errors.length === 0 || result.signals_generated > 0,

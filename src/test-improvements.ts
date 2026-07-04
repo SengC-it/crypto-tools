@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { statusCodeForRunResult } from '../api/cron';
 import { normalizeTrendParams } from './engines/trend';
 import { evaluateSignalOutcome } from './services/outcomes';
-import type { Candle, Signal } from './types';
+import type { Candle, RunResult, Signal } from './types';
 
 function candle(timestamp: number, open: number, high: number, low: number, close: number): Candle {
   return { timestamp, open, high, low, close, volume: 100 };
@@ -56,10 +57,23 @@ function testSignalOutcomeStopLossConservativeTieBreak() {
   assert.equal(outcome.r_multiple, -1);
 }
 
+function testCronStatusDoesNotFailCompletedRunsWithNonFatalErrors() {
+  const result: RunResult = {
+    timestamp: new Date(0).toISOString(),
+    signals_generated: 0,
+    notifications_sent: 0,
+    errors: ['No enabled watchlist items for timeframe 15m'],
+    details: [],
+  };
+
+  assert.equal(statusCodeForRunResult(result), 200);
+}
+
 function run() {
   testAdxMinCompatibility();
   testSignalOutcomeTakeProfit();
   testSignalOutcomeStopLossConservativeTieBreak();
+  testCronStatusDoesNotFailCompletedRunsWithNonFatalErrors();
   console.log('Improvement regression tests passed');
 }
 
