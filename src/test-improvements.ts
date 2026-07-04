@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { statusCodeForRunResult } from '../api/cron';
+import { getCronAuthStatus, statusCodeForRunResult } from '../api/cron';
 import { normalizeTrendParams } from './engines/trend';
 import { evaluateSignalOutcome } from './services/outcomes';
 import type { Candle, RunResult, Signal } from './types';
@@ -69,11 +69,19 @@ function testCronStatusDoesNotFailCompletedRunsWithNonFatalErrors() {
   assert.equal(statusCodeForRunResult(result), 200);
 }
 
+function testCronRequiresConfiguredSecret() {
+  assert.equal(getCronAuthStatus(undefined, undefined), 500);
+  assert.equal(getCronAuthStatus('unit-test-secret', undefined), 401);
+  assert.equal(getCronAuthStatus('unit-test-secret', 'wrong-secret'), 401);
+  assert.equal(getCronAuthStatus('unit-test-secret', 'unit-test-secret'), 200);
+}
+
 function run() {
   testAdxMinCompatibility();
   testSignalOutcomeTakeProfit();
   testSignalOutcomeStopLossConservativeTieBreak();
   testCronStatusDoesNotFailCompletedRunsWithNonFatalErrors();
+  testCronRequiresConfiguredSecret();
   console.log('Improvement regression tests passed');
 }
 

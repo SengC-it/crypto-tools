@@ -22,6 +22,11 @@ export function statusCodeForRunResult(_result: RunResult): number {
   return 200;
 }
 
+export function getCronAuthStatus(cronSecret: string | undefined, providedSecret: string | undefined): number {
+  if (!cronSecret) return 500;
+  return providedSecret === cronSecret ? 200 : 401;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // 只接受 GET 请求
   if (req.method !== 'GET') {
@@ -30,12 +35,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // 安全校验: CRON_SECRET 环境变量验证
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret) {
-    const providedSecret = req.headers['x-cron-secret'] as string
-      ?? req.query.secret as string;
-    if (providedSecret !== cronSecret) {
-      return res.status(401).json({ error: 'Unauthorized' });
-    }
+  const providedSecret = req.headers['x-cron-secret'] as string
+    ?? req.query.secret as string;
+  const authStatus = getCronAuthStatus(cronSecret, providedSecret);
+  if (authStatus === 500) {
+    return res.status(500).json({ error: 'CRON_SECRET is not configured' });
+  }
+  if (authStatus === 401) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
   console.log(`[Cron] Signal check started at ${new Date().toISOString()}`);
