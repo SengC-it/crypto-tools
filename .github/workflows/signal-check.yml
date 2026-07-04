@@ -19,13 +19,12 @@ jobs:
     steps:
       - name: Trigger Vercel Cron for 15m
         run: |
-          sep='?'
-          case "$VERCEL_CRON_URL" in
-            *\?*) sep='&' ;;
-          esac
-          curl -sS -f "${VERCEL_CRON_URL}${sep}timeframe=15m"
+          curl -sS -f --retry 2 --retry-delay 10 --max-time 180 \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            "${CRON_URL}?timeframe=15m"
         env:
-          VERCEL_CRON_URL: ${{ secrets.VERCEL_CRON_URL }}
+          CRON_URL: https://crypto-tools-worktree.vercel.app/api/cron
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
 
   check-1h:
     runs-on: ubuntu-latest
@@ -33,13 +32,12 @@ jobs:
     steps:
       - name: Trigger Vercel Cron for 1h
         run: |
-          sep='?'
-          case "$VERCEL_CRON_URL" in
-            *\?*) sep='&' ;;
-          esac
-          curl -sS -f "${VERCEL_CRON_URL}${sep}timeframe=1h"
+          curl -sS -f --retry 2 --retry-delay 10 --max-time 180 \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            "${CRON_URL}?timeframe=1h"
         env:
-          VERCEL_CRON_URL: ${{ secrets.VERCEL_CRON_URL }}
+          CRON_URL: https://crypto-tools-worktree.vercel.app/api/cron
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
 
   check-4h:
     runs-on: ubuntu-latest
@@ -47,13 +45,12 @@ jobs:
     steps:
       - name: Trigger Vercel Cron for 4h
         run: |
-          sep='?'
-          case "$VERCEL_CRON_URL" in
-            *\?*) sep='&' ;;
-          esac
-          curl -sS -f "${VERCEL_CRON_URL}${sep}timeframe=4h"
+          curl -sS -f --retry 2 --retry-delay 10 --max-time 180 \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            "${CRON_URL}?timeframe=4h"
         env:
-          VERCEL_CRON_URL: ${{ secrets.VERCEL_CRON_URL }}
+          CRON_URL: https://crypto-tools-worktree.vercel.app/api/cron
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
 
   check-2h:
     runs-on: ubuntu-latest
@@ -61,10 +58,9 @@ jobs:
     steps:
       - name: Trigger Vercel Cron for 2h
         run: |
-          sep='?'
-          case "$VERCEL_CRON_URL" in
-            *\?*) sep='&' ;;
-          esac
-          curl -sS -f "${VERCEL_CRON_URL}${sep}timeframe=2h"
+          curl -sS -f --retry 2 --retry-delay 10 --max-time 180 \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            "${CRON_URL}?timeframe=2h"
         env:
-          VERCEL_CRON_URL: ${{ secrets.VERCEL_CRON_URL }}
+          CRON_URL: https://crypto-tools-worktree.vercel.app/api/cron
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
