@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getCronAuthStatus, statusCodeForRunResult } from '../api/cron';
+import cronHandler, { getCronAuthStatus, statusCodeForRunResult } from '../api/cron';
 import { normalizeTrendParams } from './engines/trend';
 import { evaluateSignalOutcome } from './services/outcomes';
 import type { Candle, RunResult, Signal } from './types';
@@ -74,14 +74,41 @@ function testCronRequiresConfiguredSecret() {
   assert.equal(getCronAuthStatus('unit-test-secret', undefined), 401);
   assert.equal(getCronAuthStatus('unit-test-secret', 'wrong-secret'), 401);
   assert.equal(getCronAuthStatus('unit-test-secret', 'unit-test-secret'), 200);
+  assert.equal(getCronAuthStatus('unit-test-secret', undefined, 'Bearer unit-test-secret'), 200,
+    'Vercel Cron authorization must be accepted');
+  assert.equal(getCronAuthStatus('unit-test-secret', undefined, 'Bearer wrong-secret'), 401);
+  assert.equal(getCronAuthStatus(undefined, undefined, 'Bearer unit-test-secret'), 500);
 }
 
-function run() {
+async function testVercelCronHeaderReachesRequestValidation() {
+  const previous = process.env.CRON_SECRET;
+  process.env.CRON_SECRET = 'unit-test-secret';
+  let status = 0;
+  try {
+    const request = {
+      method: 'GET',
+      headers: { authorization: 'Bearer unit-test-secret' },
+      query: { timeframe: 'unsupported' },
+    } as unknown as Parameters<typeof cronHandler>[0];
+    const response = {
+      status(code: number) { status = code; return this; },
+      json() { return this; },
+    } as unknown as Parameters<typeof cronHandler>[1];
+    await cronHandler(request, response);
+    assert.equal(status, 400, 'valid Vercel auth reaches timeframe validation without running a scan');
+  } finally {
+    if (previous === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = previous;
+  }
+}
+
+async function run() {
   testAdxMinCompatibility();
   testSignalOutcomeTakeProfit();
   testSignalOutcomeStopLossConservativeTieBreak();
   testCronStatusDoesNotFailCompletedRunsWithNonFatalErrors();
   testCronRequiresConfiguredSecret();
+  await testVercelCronHeaderReachesRequestValidation();
   console.log('Improvement regression tests passed');
 }
 

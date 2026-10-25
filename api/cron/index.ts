@@ -22,9 +22,9 @@ export function statusCodeForRunResult(_result: RunResult): number {
   return 200;
 }
 
-export function getCronAuthStatus(cronSecret: string | undefined, providedSecret: string | undefined): number {
+export function getCronAuthStatus(cronSecret: string | undefined, providedSecret: string | undefined, authorization?: string): number {
   if (!cronSecret) return 500;
-  return providedSecret === cronSecret ? 200 : 401;
+  return providedSecret === cronSecret || authorization === `Bearer ${cronSecret}` ? 200 : 401;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -37,7 +37,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const cronSecret = process.env.CRON_SECRET;
   const providedSecret = req.headers['x-cron-secret'] as string
     ?? req.query.secret as string;
-  const authStatus = getCronAuthStatus(cronSecret, providedSecret);
+  const authStatus = getCronAuthStatus(cronSecret, providedSecret, req.headers.authorization);
   if (authStatus === 500) {
     return res.status(500).json({ error: 'CRON_SECRET is not configured' });
   }
